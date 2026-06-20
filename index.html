@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyAI - Personalized AI Student Study Partner & Planner</title>
+  <meta name="description" content="Organize your study goals, generate custom schedules, practice with flashcards, run Pomodoro timers, and get support from your AI Study Coach.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <!-- Header Section -->
+  <header class="app-header">
+    <div class="header-logo" id="headerLogo">
+      <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+        <path d="M6 6h10"/>
+        <path d="M6 10h10"/>
+        <path d="M13 14h3"/>
+      </svg>
+      <h1>Study<span>AI</span></h1>
+    </div>
+
+    <!-- Quick Stats Bar -->
+    <div class="header-stats" id="headerStats">
+      <div class="stat-badge" title="Consecutive days studying">
+        <span class="stat-icon">🔥</span>
+        <span class="stat-value" id="statStreak">0</span>
+        <span class="stat-label">Day Streak</span>
+      </div>
+      <div class="stat-badge" title="Total hours spent studying">
+        <span class="stat-icon">⏱️</span>
+        <span class="stat-value" id="statHours">0.0h</span>
+        <span class="stat-label">Studied</span>
+      </div>
+      <div class="stat-badge" title="Overall plan completion progress">
+        <span class="stat-icon">📈</span>
+        <span class="stat-value" id="statProgress">0%</span>
+        <span class="stat-label">Progress</span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="app-nav">
+      <button class="nav-btn active" data-tab="tabPlanner" id="btnTabPlanner">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        <span>Planner</span>
+      </button>
+      <button class="nav-btn" data-tab="tabSchedule" id="btnTabSchedule">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+        <span>Schedule</span>
+      </button>
+      <button class="nav-btn" data-tab="tabActiveStudy" id="btnTabActiveStudy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Active Study</span>
+      </button>
+      <button class="nav-btn" data-tab="tabCoach" id="btnTabCoach">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>AI Coach</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main App Layout -->
+  <main class="app-main">
+    
+    <!-- Tab 1: Planner Wizard -->
+    <section id="tabPlanner" class="tab-pane active">
+      <div class="planner-grid">
+        <!-- Form Column -->
+        <div class="glass-card planner-form-card">
+          <h2 class="section-title">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="title-icon"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Create Study Plan
+          </h2>
+          <p class="section-subtitle">Set up your exam profile, subjects, and daily availability to generate a structured revision path.</p>
+
+          <form id="studyPlanForm" onsubmit="event.preventDefault();">
+            <!-- Setup details -->
+            <div class="form-row split">
+              <div class="form-group">
+                <label for="examDate">Exam Target Date</label>
+                <input type="date" id="examDate" required class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="dailyHours">Study Hours / Day</label>
+                <input type="number" id="dailyHours" min="1" max="16" value="4" required class="form-input">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="studyStyle">Preffered Study Mode</label>
+              <select id="studyStyle" class="form-select">
+                <option value="spaced">Spaced Repetition (Optimal Retention)</option>
+                <option value="pomodoro">Pomodoro (Interval Focus)</option>
+                <option value="block">Deep Work Blocks (High Focus)</option>
+                <option value="sprint">Exam Sprint (High Intensity)</option>
+              </select>
+            </div>
+
+            <!-- Subject Creator Section -->
+            <div class="subject-creator-section">
+              <label>Subjects to Master</label>
+              <div class="subject-creator-inputs">
+                <input type="text" id="subjectName" placeholder="e.g. Physics, Data Structures" class="form-input subject-input">
+                <select id="subjectDifficulty" class="form-select diff-select" title="Difficulty level">
+                  <option value="high">Hard Difficulty</option>
+                  <option value="medium" selected>Medium Difficulty</option>
+                  <option value="low">Easy Difficulty</option>
+                </select>
+                <button type="button" id="btnAddSubject" class="btn btn-secondary">
+                  Add
+                </button>
+              </div>
+              <!-- Added Subjects List -->
+              <div class="subjects-list-container">
+                <div class="no-subjects-placeholder" id="noSubjectsPlaceholder">
+                  No subjects added yet. Add a few above to start!
+                </div>
+                <div class="added-subjects-grid" id="addedSubjectsGrid">
+                  <!-- Injected via JavaScript -->
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="btnGeneratePlan" class="btn btn-primary btn-block">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              Generate AI Study Plan
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Side: Tips and Quick Setup info -->
+        <div class="planner-info-col">
+          <div class="glass-card welcome-card">
+            <h3>Welcome to StudyAI!</h3>
+            <p>Your intelligent roadmap creator. We leverage personalized focus pacing, spacing distribution, and adaptive revision phases to build the perfect roadmap for you.</p>
+            <div class="welcome-stats-overview">
+              <div class="small-badge"><span class="badge-dot cyan"></span> Active Recall</div>
+              <div class="small-badge"><span class="badge-dot purple"></span> Micro-deadlines</div>
+              <div class="small-badge"><span class="badge-dot coral"></span> Spaced Intervals</div>
+            </div>
+          </div>
+
+          <div class="glass-card tips-teaser-card">
+            <h4>💡 Quick Study Guidelines</h4>
+            <ul class="teaser-tips-list">
+              <li>
+                <strong>Feynman Technique:</strong> Try to explain hard subjects in simple, child-like terms to spot knowledge gaps immediately.
+              </li>
+              <li>
+                <strong>Anxiety Relief:</strong> Breaks are just as vital as study rounds. A 5-minute movement break lowers cortisol and secures long-term retention.
+              </li>
+              <li>
+                <strong>Interleaving:</strong> Mix up the subjects. Alternate between analytical topics and memorization to prevent mental fatigue.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Calendar & Schedule -->
+    <section id="tabSchedule" class="tab-pane">
+      <div class="schedule-grid">
+        <!-- Daily Goals Checklists -->
+        <div class="glass-card goals-card">
+          <div class="goals-header">
+            <div>
+              <h2 class="section-title">🎯 Today's Goals</h2>
+              <p class="section-subtitle" id="goalsDateDisplay">June 20, 2026</p>
+            </div>
+            <div class="completion-circle-container">
+              <svg class="progress-ring" width="60" height="60">
+                <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.06)" stroke-width="6" fill="transparent" r="24" cx="30" cy="30" />
+                <circle class="progress-ring__circle" id="todayProgressRing" stroke="var(--accent-cyan)" stroke-width="6" fill="transparent" r="24" cx="30" cy="30" />
+              </svg>
+              <div class="progress-ring-text" id="todayProgressPercent">0%</div>
+            </div>
+          </div>
+
+          <div class="goals-checklist" id="goalsChecklist">
+            <!-- Dynamic task items injected via JavaScript -->
+            <div class="empty-schedule-placeholder">
+              <p>Please configure and generate a study plan in the <strong>Planner</strong> tab to see your goals here!</p>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="goals-footer-actions">
+            <button class="btn btn-secondary btn-sm" id="btnQuickPomodoro">
+              ⏱️ Start Pomodoro
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btnAskCoachForGoal">
+              💬 Get Coaching Tips
+            </button>
+          </div>
+        </div>
+
+        <!-- Master Timeline / Calendar -->
+        <div class="glass-card timeline-card">
+          <div class="timeline-header">
+            <div>
+              <h2 class="section-title">📅 Master Study Schedule</h2>
+              <p class="section-subtitle">Adaptive plan distribution from today up to your exam.</p>
+            </div>
+            <div class="timeline-legend">
+              <span class="legend-item"><span class="legend-dot high"></span> Hard</span>
+              <span class="legend-item"><span class="legend-dot medium"></span> Medium</span>
+              <span class="legend-item"><span class="legend-dot low"></span> Easy</span>
+            </div>
+          </div>
+
+          <div class="timeline-container" id="timelineContainer">
+            <!-- Timeline days injected via JavaScript -->
+            <div class="empty-schedule-placeholder">
+              <p>No active roadmap. Use the planner wizard to generate your calendar.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Active Study Workspace -->
+    <section id="tabActiveStudy" class="tab-pane">
+      <div class="active-study-grid">
+        <!-- Pomodoro Timer Box -->
+        <div class="glass-card timer-card">
+          <h2 class="section-title">⏱️ Deep Focus Clock</h2>
+          <p class="section-subtitle">Standard interval focus mode to lock in core topics.</p>
+
+          <div class="timer-display-wrapper">
+            <svg class="timer-svg" viewBox="0 0 200 200">
+              <circle class="timer-bg" cx="100" cy="100" r="85"></circle>
+              <circle class="timer-progress" id="timerProgressCircle" cx="100" cy="100" r="85" stroke-dasharray="534" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="timer-inner">
+              <span class="timer-clock" id="timerText">25:00</span>
+              <span class="timer-status" id="timerStatusLabel">Ready to Focus</span>
+            </div>
+          </div>
+
+          <div class="timer-modes">
+            <button class="mode-btn active" data-duration="25" id="btnModePomodoro">Pomodoro (25m)</button>
+            <button class="mode-btn" data-duration="5" id="btnModeShort">Short Break (5m)</button>
+            <button class="mode-btn" data-duration="15" id="btnModeLong">Long Break (15m)</button>
+          </div>
+
+          <div class="timer-controls">
+            <button class="btn btn-primary" id="btnTimerStart">Start Session</button>
+            <button class="btn btn-secondary" id="btnTimerReset">Reset</button>
+          </div>
+
+          <div class="timer-info">
+            <p>Session Target: <span id="timerSubjectAssign">Selected Subject</span></p>
+          </div>
+        </div>
+
+        <!-- Flashcards Creator & Study Panel -->
+        <div class="glass-card flashcard-card">
+          <div class="flashcard-header">
+            <div>
+              <h2 class="section-title">💡 Active Recall Deck</h2>
+              <p class="section-subtitle">Create and practice flashcards to build long-term memory.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btnOpenCardCreator">
+              + New Card
+            </button>
+          </div>
+
+          <!-- Card Deck Workspace -->
+          <div class="flashcard-workspace">
+            <div class="flashcard-carousel-wrapper">
+              <div class="flashcard" id="flashcardElement">
+                <div class="flashcard-inner">
+                  <div class="flashcard-front">
+                    <span class="card-tag" id="cardTag">Tag</span>
+                    <p class="card-text" id="cardFrontText">Front side question goes here. Click to flip!</p>
+                    <span class="flip-hint">🔄 Click card to see answer</span>
+                  </div>
+                  <div class="flashcard-back">
+                    <span class="card-tag">Answer</span>
+                    <p class="card-text" id="cardBackText">Back side answer goes here. You got this!</p>
+                    <span class="flip-hint">🔄 Click card to see question</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Navigator -->
+            <div class="card-controls" id="cardControls">
+              <button class="btn-circle" id="btnPrevCard" title="Previous card">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="control-arrow"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <span class="card-index" id="cardIndexDisplay">0 / 0</span>
+              <button class="btn-circle" id="btnNextCard" title="Next card">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="control-arrow"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+
+            <!-- Review Feedback -->
+            <div class="card-actions" id="cardActions">
+              <button class="btn btn-success" id="btnMarkMastered">✅ Mastered</button>
+              <button class="btn btn-warning" id="btnMarkReview">⚠️ Needs Review</button>
+              <button class="btn btn-danger" id="btnDeleteCard">🗑️ Delete</button>
+            </div>
+          </div>
+
+          <!-- Flashcard Creator Modal / Drawer -->
+          <div class="card-creator-modal" id="cardCreatorModal">
+            <div class="modal-content glass-card">
+              <h3>Create Flashcard</h3>
+              <form id="flashcardForm" onsubmit="event.preventDefault();">
+                <div class="form-group">
+                  <label for="cardSubject">Subject Tag</label>
+                  <select id="cardSubjectSelect" class="form-select">
+                    <!-- Loaded dynamically from subjects -->
+                    <option value="General">General</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="cardQuestion">Question (Front)</label>
+                  <textarea id="cardQuestion" required class="form-input card-textarea" placeholder="Enter study prompt or question..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="cardAnswer">Answer (Back)</label>
+                  <textarea id="cardAnswer" required class="form-input card-textarea" placeholder="Enter detailed answer or solution..."></textarea>
+                </div>
+                <div class="modal-buttons">
+                  <button type="button" class="btn btn-secondary" id="btnCloseCardCreator">Cancel</button>
+                  <button type="submit" class="btn btn-primary">Add to Deck</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: AI Coach Chat -->
+    <section id="tabCoach" class="tab-pane">
+      <div class="coach-grid">
+        <!-- Chat Console -->
+        <div class="glass-card chat-card">
+          <div class="chat-header">
+            <div class="coach-avatar">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="coach-avatar-icon"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+            </div>
+            <div>
+              <h3>AI Study Coach</h3>
+              <p class="coach-status"><span class="status-dot pulsing"></span> Online - Personal Study Buddy</p>
+            </div>
+          </div>
+
+          <!-- Messages Stream -->
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-message assistant">
+              <div class="message-content">
+                Hello! I am your <strong>AI Study Partner</strong>. I can help optimize your learning structure, give active recall ideas, teach the Feynman technique, or guide you through exam pressure. Let's make this study plan a success!
+              </div>
+              <span class="message-time">19:41</span>
+            </div>
+          </div>
+
+          <!-- Chat Input Area -->
+          <form class="chat-input-area" id="chatForm" onsubmit="event.preventDefault();">
+            <input type="text" id="chatInput" placeholder="Ask your AI study coach anything..." class="form-input chat-text-input">
+            <button type="submit" class="btn btn-primary btn-icon-only" title="Send Message" id="btnSendChat">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="send-icon"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Chat Helper Shortcuts / Coach Info -->
+        <div class="coach-sidebar">
+          <!-- Suggestion Chips -->
+          <div class="glass-card prompts-card">
+            <h4>💡 Recommended Coaching Prompts</h4>
+            <p class="sidebar-help-text">Click a template prompt below to ask your coach immediately.</p>
+            <div class="prompts-list">
+              <button class="prompt-chip" data-prompt="Give me active recall strategies for my difficult subjects.">🧠 Active Recall strategies</button>
+              <button class="prompt-chip" data-prompt="How can I use the Pomodoro technique to study for long hours without burning out?">⏱️ Master the Pomodoro technique</button>
+              <button class="prompt-chip" data-prompt="I am feeling anxious about my upcoming exam. What stress-relief techniques do you recommend?">😌 Relieve exam anxiety</button>
+              <button class="prompt-chip" data-prompt="Can you explain the Feynman Technique and how I can apply it?">🎓 Apply the Feynman Technique</button>
+            </div>
+          </div>
+
+          <!-- Subject Insights Panel -->
+          <div class="glass-card insights-card">
+            <h4>📊 Study Plan Health</h4>
+            <div class="health-indicator" id="healthIndicator">
+              <div class="health-bar-bg"><div class="health-bar" style="width: 10%;"></div></div>
+              <span class="health-label" id="healthScoreLabel">Not Evaluated yet</span>
+            </div>
+            <p class="sidebar-help-text" id="healthAdviceText">Generate a study plan first to get recommendations on study distribution and optimization.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>StudyAI &copy; 2026. Made with ❤️ for high-scoring students.</p>
+  </footer>
+
+  <!-- Audio elements for Pomodoro notifications -->
+  <audio id="soundTimerEnd" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-84.wav" preload="auto"></audio>
+
+  <!-- JavaScript application file -->
+  <script src="app.js"></script>
+</body>
+</html>
